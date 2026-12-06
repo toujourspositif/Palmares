@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Palmarès, le bilan de ton groupe</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root{--bg:#ECEBFF;--ink:#1B1A55;--mut:#5B5A8F;--pri:#3326E8;--pk:#FF4FA3;--ye:#FFD93D;--mi:#7CF2C0;--sf:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12113A;--ink:#ECEBFF;--mut:#A9A8DA;--sf:#1E1D55;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12113A;--ink:#ECEBFF;--mut:#A9A8DA;--sf:#1E1D55;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.5 "Bricolage Grotesque",system-ui,sans-serif;min-height:100vh}
+main{max-width:640px;margin:0 auto;padding:28px 20px 56px}
+h1{font-weight:800;font-size:clamp(40px,11vw,68px);line-height:.98;letter-spacing:-.03em;margin:.4em 0 .3em}
+.logo{font-weight:800;font-size:22px;letter-spacing:-.02em;color:var(--pri)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .logo{color:var(--ye)}}
+p.lead{font-size:19px;color:var(--mut);max-width:34ch;margin:0 0 24px}
+.drop{display:block;border:3px dashed var(--pri);border-radius:22px;padding:34px 20px;text-align:center;background:var(--sf);cursor:pointer;font-weight:800;font-size:20px}
+.drop.on{background:var(--ye);color:#1B1A55}
+.drop small{display:block;font-weight:500;font-size:15px;color:var(--mut);margin-top:6px}
+.drop:focus-within{outline:3px solid var(--pk);outline-offset:3px}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+button,select{font:inherit;font-weight:800;border:0;border-radius:14px;padding:12px 18px;cursor:pointer;background:var(--pri);color:#fff}
+button.alt{background:var(--sf);color:var(--ink);box-shadow:inset 0 0 0 2px var(--pri)}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--pk);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
+label.chk{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--mut)}
+details{background:var(--sf);border-radius:16px;padding:14px 18px;margin:12px 0}
+summary{cursor:pointer;font-weight:800}
+details ol{margin:10px 0 0;padding-left:20px;color:var(--mut)}
+.priv{font-size:15px;color:var(--mut);margin-top:22px}
+.err{color:#d6204f;font-weight:800;min-height:1.5em}
+#story{position:fixed;inset:0;background:var(--bg);z-index:5;display:flex;flex-direction:column;align-items:center;padding:calc(12px + env(safe-area-inset-top,0px)) 14px calc(12px + env(safe-area-inset-bottom,0px));overflow:auto}
+#story[hidden]{display:none}
+.bar{display:flex;gap:4px;width:min(100%,400px);margin-bottom:10px}
+.bar i{flex:1;height:5px;border-radius:3px;background:var(--mut);opacity:.35}
+.bar i.d{background:var(--pri);opacity:1}
+.card{container-type:inline-size;position:relative;width:min(100%,400px);height:min(66dvh,711px);aspect-ratio:9/16;max-width:100%;border-radius:26px;padding:7cqw;display:flex;flex-direction:column;justify-content:space-between;text-align:left;cursor:pointer;user-select:none;overflow:hidden}
+.card .k{font-weight:800;font-size:6cqw}
+.card .e{font-size:30cqw;line-height:1}
+.card .b{font-weight:800;line-height:1;letter-spacing:-.03em;overflow-wrap:anywhere}
+.card .s{font-size:6cqw;line-height:1.3;margin-top:3cqw;white-space:pre-line}
+.card .f{font-size:4cqw;opacity:.7;font-weight:800}
+.c0{background:#3326E8;color:#FFD93D}.c1{background:#FFD93D;color:#1B1A55}.c2{background:#FF4FA3;color:#fff}.c3{background:#7CF2C0;color:#1B1A55}.c4{background:linear-gradient(135deg,#FFD93D,#FF4FA3 50%,#3326E8);color:#fff}
+.ctl{display:flex;gap:10px;margin-top:12px;width:min(100%,400px);align-items:center;flex-wrap:wrap}
+.ctl select{flex:1;min-width:0;background:var(--sf);color:var(--ink);box-shadow:inset 0 0 0 2px var(--pri)}
+#ov{position:fixed;inset:0;background:rgba(10,10,40,.92);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;color:#fff;text-align:center}
+#ov[hidden]{display:none}#ov img{max-height:72vh;max-width:100%;border-radius:18px}
+#rn{position:fixed;inset:0;background:var(--bg);z-index:9;overflow:auto;padding:24px 20px;display:flex;flex-direction:column;gap:12px;align-items:center}#rn[hidden]{display:none}#rn input{font:inherit;padding:10px 12px;border-radius:12px;border:2px solid var(--pri);background:var(--sf);color:var(--ink);width:100%}
+@media (prefers-reduced-motion:no-preference){.card{transition:transform .2s}.card:active{transform:scale(.985)}}
+</style>
+</head>
+<body>
+<main id="home">
+<div class="logo">Palmarès</div>
+<h1>Qui est le Fantôme de ton groupe ?</h1>
+<p class="lead">Dépose l’export d’un groupe de messagerie. En moins d’une minute, tu obtiens les prix du groupe, à envoyer à tout le monde.</p>
+<label class="drop" id="drop"><input type="file" id="file" accept=".txt,.zip,.json,text/plain">Dépose ton export ici<small>ou touche pour choisir le fichier (.txt, .zip ou .json Telegram)</small></label>
+<div class="err" id="err" role="alert"></div>
+<div class="row"><button class="alt" id="demo">Voir un exemple</button><label class="chk"><input type="checkbox" id="anon"> Mode anonyme (noms masqués)</label></div>
+<div class="row"><label class="chk"><input type="checkbox" id="comm"> Mode communauté pour créateurs</label><input id="crea" maxlength="30" placeholder="Nom de ta communauté" aria-label="Nom de ta communauté" style="font:inherit;padding:10px 12px;border-radius:12px;border:2px solid var(--pri);background:var(--sf);color:var(--ink);flex:1;min-width:160px"></div>
+<details><summary>Comment exporter un groupe ?</summary>
+<ol><li>Ouvre le groupe, puis le menu du groupe.</li><li>Choisis « Exporter la discussion », puis « Sans médias ».</li><li>Enregistre le fichier (Fichiers sur iPhone, ou envoie-le-toi), puis dépose-le ici.</li><li>Telegram (ordinateur) : menu du groupe, « Exporter l’historique », format JSON, sans médias.</li></ol></details>
+<p class="priv"><strong>Rien ne quitte ton appareil.</strong> L’analyse se fait dans ton navigateur. Aucun message n’est envoyé ni stocké. Les numéros de téléphone ne sont jamais affichés en entier : seuls les deux derniers chiffres apparaissent, sauf si tu leur donnes un surnom. Utilise cet outil avec l’accord des membres du groupe.</p>
+</main>
+
+<section id="story" hidden aria-label="Palmarès du groupe">
+<div class="bar" id="bar"></div>
+<div class="card" id="card" role="button" tabindex="0" aria-label="Carte suivante"><div><div class="k" id="k"></div></div><div class="e" id="e"></div><div><div class="b" id="b"></div><div class="s" id="s"></div></div><div class="f" id="f"></div></div>
+<div class="ctl"><button class="alt" id="prev" aria-label="Carte précédente">←</button><button class="alt" id="next" aria-label="Carte suivante">→</button><button id="share">Partager cette carte</button></div>
+<div class="ctl"><select id="per" aria-label="Période"></select><select id="who" aria-label="Voir la carte d’un membre"></select></div>
+<div class="ctl"><button class="alt" id="rnb" hidden>Nommer les numéros inconnus</button><button class="alt" id="capb" hidden>Copier une légende</button><button class="alt" id="back">Quitter</button></div>
+<div id="cap" hidden style="width:min(100%,400px);font-size:14px;color:var(--mut);margin-top:8px;user-select:text"></div>
+</section>
+<div id="rn" hidden><h2>Qui est qui ?</h2><p>Donne un surnom aux numéros qui ne sont pas dans tes contacts. Il reste dans ton navigateur. Les numéros ne sont jamais affichés en entier sur les cartes.</p><div id="rnl" style="width:100%;max-width:400px;display:flex;flex-direction:column;gap:8px"></div><button id="rns">Enregistrer</button></div>
+<div id="ov" hidden><img id="ovimg" alt="Carte à enregistrer"><div>Maintiens ton doigt sur l’image pour l’enregistrer, puis envoie-la au groupe.</div><button id="ovx">Fermer</button></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const STOP=new Set("les des une pour que qui pas dans avec sans plus très tout tous mais donc car sur nous vous ils elles cette comme quoi juste être avoir quand même alors bah ben fait faire bien suis sont ont avez peut veut vais vont aussi oui non moi toi lui mon mes ton tes son ses chez ça ca était été fais fait vas voir encore déjà trop peu rien tiens ouais ok ouf ptdr mdr haha lol".split(" "));
+const RE=/^[\u200e\u200f\u202a-\u202e\ufeff]*\[?(\d{1,4})[\/.\-](\d{1,2})[\/.\-](\d{1,4})[,\s]+(?:à\s+|at\s+)?(\d{1,2})[:.hH](\d{2})(?::\d{2})?\s*([AaPp]\.?\s?[Mm]\.?)?\]?\s*(?:[-–—]\s*)?[\u200e\u200f]?([^:\n]{1,60}?)\s?:\s([\s\S]*)$/;
+const SENS=/cancer|malad|dépress|hôpital|hopital|enceinte|divorc|avort|suicid|polic|tribunal|avocat|juif|musulman|chrétien|islam|gay|lesbi|vote|macron|lepen|zemmour|mélenchon|politi|religion|sida|covid|chômage|dette|salaire|impôt/i;
+const MEDIA=/(image|vidéo|video|audio|sticker|gif|document|média|media|photo)s?\s*(omis|omise|omises|omitted|retiré)|<(média|media|attached)|pièce jointe|fichier joint|file attached/i;
+const fmt=n=>n.toLocaleString("fr-FR");
+const med=a=>{if(!a.length)return 0;a=[...a].sort((x,y)=>x-y);return a[a.length>>1]};
+let CARDS=[],IDX=0,A=null,ANON=false;
+
+function parse(txt){
+  const out=[];let last=null;
+  for(const line of txt.split(/\r?\n/)){
+    const m=RE.exec(line);
+    if(m){let[,d,mo,y,h,mi,ap,u,x]=m;y=+y<100?2000+ +y:+y;h=+h;
+      if(ap){const p=/p/i.test(ap);if(p&&h<12)h+=12;if(!p&&h===12)h=0}
+      const t=new Date(y,+mo-1,+d,h,+mi).getTime();if(isNaN(t))continue;
+      last={t,u:u.trim(),x:x,dk:y+"-"+mo+"-"+d,y};out.push(last)}
+    else if(last&&line)last.x+=" "+line;
+  }
+  return out;
+}
+const DATE0=/^[\u200e\u200f\ufeff]*\[?\d{1,4}[\/.\-]\d{1,2}[\/.\-]\d{1,4}/;
+function parse2(txt){
+  const R=[],lines=txt.split(/\r?\n/);let last=null,shape="";
+  for(const line of lines){
+    const m=RE.exec(line);
+    if(m){last={a:+m[1],b:+m[2],c:+m[3],h:+m[4],i:+m[5],ap:m[6],u:m[7].trim(),x:m[8]};R.push(last)}
+    else if(last&&line&&!DATE0.test(line))last.x+=" "+line;
+    else if(line.trim()&&!shape)shape=line.slice(0,36).replace(/[A-Za-zÀ-ÿ]/g,"a").replace(/\d/g,"9");
+  }
+  const iso=R.length>0&&R.every(r=>r.a>31),us=!iso&&R.some(r=>r.b>12)&&!R.some(r=>r.a>12),M=[];
+  for(const r of R){
+    let d=r.a,mo=r.b,y=r.c;if(iso){y=r.a;d=r.c}else if(us){d=r.b;mo=r.a}
+    if(y<100)y+=2000;let h=r.h;
+    if(r.ap){const p=/p/i.test(r.ap);if(p&&h<12)h+=12;if(!p&&h===12)h=0}
+    const t=new Date(y,mo-1,d,h,r.i).getTime();if(isNaN(t)||mo<1||mo>12)continue;
+    M.push({t,u:r.u,x:r.x,dk:y+"-"+mo+"-"+d,y});
+  }
+  return{M,shape,n:lines.length};
+}
+function parseTG(txt){
+  let j;try{j=JSON.parse(txt)}catch(e){return{M:[],shape:"JSON invalide",n:0}}
+  const arr=j.messages||(j.chats&&j.chats.list&&j.chats.list[0]&&j.chats.list[0].messages)||[],M=[];
+  for(const g of arr){if(g.type!=="message"||!g.from)continue;
+    let x=typeof g.text==="string"?g.text:(g.text||[]).map(p=>typeof p==="string"?p:p.text).join("");
+    const mt=g.media_type;
+    if(mt==="voice_message"||mt==="audio_file")x="audio omis";else if(mt==="sticker")x="sticker omis";else if(mt==="animation")x="GIF omis";else if(mt==="video_file"||mt==="video_message")x="vidéo omise";else if(g.photo)x="image omise";
+    const d=new Date(g.date),t=d.getTime();if(isNaN(t))continue;
+    M.push({t,u:g.from,x,dk:d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(),y:d.getFullYear()});
+  }
+  return{M,shape:"",n:arr.length};
+}
+function analyze(M,yr){
+  let period="tout l’historique";
+  if(yr){M=M.filter(m=>m.y===yr);period="l’année "+yr}
+  const U={},hours=Array(24).fill(0),days={},words={};
+  const g=n=>U[n]||(U[n]={n,m:0,w:0,night:0,early:0,start:0,voc:0,med:0,laugh:0,link:0,q:0,rt:[]});
+  let prev=null,maxGap=0,gapWho="";
+  for(const m of M){
+    const u=g(m.u),h=new Date(m.t).getHours();hours[h]++;days[m.dk]=(days[m.dk]||0)+1;u.m++;
+    (u.ds=u.ds||new Set()).add(m.dk);if(!u.first)u.first=m.t;if(u.lt&&m.t-u.lt>(u.mg||0))u.mg=m.t-u.lt;u.lt=m.t;
+    if(h<5)u.night++;else if(h<8)u.early++;
+    if(MEDIA.test(m.x)){u.med++;if(/audio/i.test(m.x))u.voc++}
+    else{
+      u.w+=m.x.split(/\s+/).length;
+      if(/(m+d+r+|ptdr|haha|hihi|lol|😂|🤣)/i.test(m.x)){u.laugh++;m.l=1}
+      if(/https?:\/\//.test(m.x))u.link++;
+      if(/\?/.test(m.x))u.q++;
+      if(!/https?:/.test(m.x))for(let w of m.x.toLowerCase().split(/[^a-zàâäçéèêëîïôöùûüœ'’-]+/)){
+        w=w.replace(/^(l|d|j|m|t|s|c|n|qu)['’]/,"");
+        if(w.length>=4&&!STOP.has(w)&&!SENS.test(w))words[w]=(words[w]||0)+1}
+    }
+    if(prev){const gap=m.t-prev.t;
+      if(gap>=6*36e5)u.start++;
+      if(gap>maxGap){maxGap=gap;gapWho=m.u}
+      if(m.u!==prev.u&&gap<2*36e5)u.rt.push(gap);if(m.u!==prev.u&&gap<6e5)u.rep=(u.rep||0)+1}
+    prev=m;
+  }
+  let cult=null,cs=0;
+  for(let i=0;i<M.length;i++){const a=M[i];if(a.l||MEDIA.test(a.x)||a.x.length<10||a.x.length>140||/https?:|@|\d{5,}/.test(a.x)||SENS.test(a.x))continue;
+    let s=0;for(let j=i+1;j<M.length&&M[j].t-a.t<=18e4;j++)if(M[j].l&&M[j].u!==a.u)s++;
+    if(s>cs){cs=s;cult={u:a.u,x:a.x.replace(/\s+/g," ").slice(0,90)}}}
+  if(cs<2)cult=null;
+  const mem=Object.values(U).filter(u=>u.m>=3);
+  mem.forEach(u=>u.medrt=med(u.rt));
+  const total=M.length,nd=Object.keys(days).length;
+  const bd=Object.entries(days).sort((a,b)=>b[1]-a[1])[0];
+  const hp=hours.indexOf(Math.max(...hours));
+  const tw=Object.entries(words).sort((a,b)=>b[1]-a[1])[0]||["…",0];
+  const sum=k=>mem.reduce((s,u)=>s+u[k],0);
+  return{M,period,mem,total,nd,bd,hp,maxGap,gapWho,tw,cult,
+    r:{night:sum("night")/total,media:sum("med")/total,q:sum("q")/total,link:sum("link")/total,laugh:sum("laugh")/total}};
+}
+const AW=[
+ {id:"bav",t:"Le Bavard",e:"🗣️",f:u=>u.m,l:u=>fmt(u.m)+" messages. Le groupe, c’est lui."},
+ {id:"plu",t:"La Plume",e:"✍️",f:u=>u.m>=10?u.w/u.m:0,l:u=>"Environ "+Math.round(u.w/u.m)+" mots par message"+(u.w/u.m>=12?". Des romans.":", le plus bavard par phrase.")},
+ {id:"hib",t:"Le Hibou",e:"🦉",f:u=>u.night,l:u=>u.night+" messages entre minuit et 5 h. Dors un peu."},
+ {id:"alo",t:"L’Alouette",e:"🐦",f:u=>u.early,l:u=>u.early+" messages avant 8 h. Qui fait ça ?"},
+ {id:"rev",t:"Le Réveil",e:"⏰",f:u=>u.start,l:u=>"A relancé le groupe "+u.start+" fois après un long silence."},
+ {id:"voc",t:"Le Vocal",e:"🎙️",f:u=>u.voc,l:u=>u.voc+" messages vocaux. Le texte, c’est trop long."},
+ {id:"mem",t:"Le Mème-Man",e:"🖼️",f:u=>u.med-u.voc,l:u=>(u.med-u.voc)+" images, vidéos et stickers."},
+ {id:"rir",t:"Le Rire",e:"😂",f:u=>u.laugh,l:u=>u.laugh+" messages qui font rire (ou qui essaient)."},
+ {id:"chr",t:"Le Chrono",e:"⚡",f:u=>u.rt.length>=5?1e9/(u.medrt+1):0,l:u=>"Répond en général en "+Math.max(1,Math.round(u.medrt/6e4))+" min."},
+ {id:"cur",t:"Le Curieux",e:"❓",f:u=>u.q,l:u=>u.q+" questions posées. On te répond ?"},
+ {id:"lie",t:"Le Dealer de liens",e:"🔗",f:u=>u.link,l:u=>u.link+" liens partagés. Merci, ou pas."},
+ {id:"fan",t:"Le Fantôme",e:"👻",f:u=>u.m>=3?1e6/u.m:0,l:u=>"Seulement "+u.m+" messages. On sait que tu lis."}
+];
+let COMM=false,CREA="";
+const AWC=[
+ {id:"pil",t:"Le Pilier",e:"🏛️",f:u=>u.ds?u.ds.size:0,l:u=>"Présent "+(u.ds?u.ds.size:0)+" jours différents. Une institution."},
+ {id:"rep",t:"Le Répondeur",e:"🤝",f:u=>u.rep||0,l:u=>"A répondu aux autres dans la foulée "+(u.rep||0)+" fois. Le vrai modo, sans badge."},
+ {id:"rec",t:"La Recrue",e:"🌱",f:u=>u.m>=8&&u.first>A.M[0].t+30*864e5?u.first:0,l:u=>"Arrivé récemment et déjà "+u.m+" messages. Intégration express."},
+ {id:"vet",t:"Le Vétéran",e:"🎖️",f:u=>u.m>=20?1e13-u.first:0,l:u=>"Là depuis le début, et toujours là."}
+];
+const LST=()=>COMM?AW.concat(AWC):AW;
+const RARE_TOTAL=9;
+function rare(){
+  const M=A.M,R=[],c=(e,b,s)=>R.push({k:"★ Carte rare",e,b,s,rare:true}),dm=k=>k.split("-").reverse().join("/");
+  const ny=M.find(m=>{const d=new Date(m.t);return d.getMonth()===0&&d.getDate()===1&&d.getHours()===0&&d.getMinutes()<30});
+  if(ny)c("🎆","Le Premier de l’an",nm(ny.u)+" a souhaité la bonne année avant tout le monde, à "+new Date(ny.t).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})+".");
+  let best=0,bu="",run=0;M.forEach((m,i)=>{run=i&&M[i-1].u===m.u?run+1:1;if(run>best){best=run;bu=m.u}});
+  if(best>=10)c("🎤","Le Monologue",nm(bu)+" a écrit "+best+" messages d’affilée. Personne n’a osé interrompre.");
+  const cq={};M.forEach((m,i)=>{const n=M[i+1];if(/\?\s*$/.test(m.x)&&(!n||n.t-m.t>=4*36e5))cq[m.u]=(cq[m.u]||0)+1});
+  const cl=Object.entries(cq).sort((a,b)=>b[1]-a[1])[0];if(cl&&cl[1]>=3)c("🙈","Le Cliffhanger",nm(cl[0])+" a posé "+cl[1]+" questions restées sans réponse. On attend toujours.");
+  const nt={};M.forEach(m=>{const h=new Date(m.t).getHours();if(h>=2&&h<5){const o=nt[m.dk]=nt[m.dk]||{n:0,u:new Set()};o.n++;o.u.add(m.u)}});
+  const nb=Object.entries(nt).filter(([k,v])=>v.n>=15&&v.u.size>=2).sort((a,b)=>b[1].n-a[1].n)[0];
+  if(nb)c("🌙","La Nuit blanche",nb[1].n+" messages entre 2 h et 5 h du matin, le "+dm(nb[0])+". Que s’est-il passé ?");
+  let fr=null;for(let i=0;i<M.length;i++){if(!M[i].l)continue;const us=new Set([M[i].u]);let n=1;for(let j=i+1;j<M.length&&M[j].t-M[i].t<=12e4;j++)if(M[j].l){n++;us.add(M[j].u)}if(n>=6&&us.size>=3&&(!fr||n>fr.n))fr={n,d:M[i].dk}}
+  if(fr)c("🤣","Le Fou rire collectif",fr.n+" rires en 2 minutes, le "+dm(fr.d)+". Tout le monde pleurait.");
+  let r2=2,b2=0,pr="";for(let i=2;i<M.length;i++){if(M[i].u!==M[i-1].u&&M[i].u===M[i-2].u){r2++;if(r2>b2){b2=r2;pr=M[i].u+"|"+M[i-1].u}}else r2=2}
+  if(b2>=30){const p=pr.split("|");c("⚔️","Le Duel",nm(p[0])+" et "+nm(p[1])+" ont échangé "+b2+" messages à deux, sans que personne d’autre ne parle.")}
+  const rv=A.mem.filter(u=>u.mg>=45*864e5).sort((a,b)=>b.mg-a.mg)[0];
+  if(rv)c("🧟","Le Revenant",nm(rv.n)+" est revenu après "+Math.round(rv.mg/864e5)+" jours de silence. Content de te revoir.");
+  const cr={};M.forEach(m=>{const x=m.x.replace(/[^A-Za-zÀ-ÿ]/g,"");if(x.length>=8&&x===x.toUpperCase()&&!MEDIA.test(m.x))cr[m.u]=(cr[m.u]||0)+1});
+  const ce=Object.entries(cr).sort((a,b)=>b[1]-a[1])[0];if(ce&&ce[1]>=5)c("🔊","Le Cri",nm(ce[0])+" a écrit "+ce[1]+" messages EN MAJUSCULES. On a tout entendu.");
+  const po={};M.forEach(m=>{if(/\bmerci\b/i.test(m.x))po[m.u]=(po[m.u]||0)+1});
+  const pe=Object.entries(po).sort((a,b)=>b[1]-a[1])[0];if(pe&&pe[1]>=10)c("🎩","Le Gentleman",nm(pe[0])+" a dit merci "+pe[1]+" fois. L’éducation, ça compte.");
+  return R;
+}
+const ADN=[
+ [a=>a.r.night>.18,"Le Club des insomniaques","Le groupe s’anime quand tout le monde devrait dormir."],
+ [a=>a.r.media>.25,"La Chaîne de mèmes","Plus d’images que de phrases. Personne ne s’en plaint."],
+ [a=>a.r.q>.22,"La Cellule de crise","On fait quoi ? On est où ? On mange à quelle heure ?"],
+ [a=>a.r.link>.1,"La Revue de presse","Chacun apporte son lien. Personne n’ouvre les liens des autres."],
+ [a=>a.r.laugh>.12,"Le Comité des fêtes","Ça rit, ça organise, ça relance. Le moral est bon."],
+ [a=>true,"Le Café du commerce","Un peu de tout, tout le temps. Un bon groupe, au fond."]
+];
+const isNum=n=>/^[+\d\s()\-\u00a0\u202f.]+$/.test(n)&&n.replace(/\D/g,"").length>=6;
+const nm=n=>{if(ANON){const i=A.mem.findIndex(u=>u.n===n);return"Membre "+String.fromCharCode(65+Math.max(0,i))}
+  if(NAMES[n])return NAMES[n];return isNum(n)?"Numéro en …"+n.replace(/\D/g,"").slice(-2):n};
+function winners(){
+  return LST().map(a=>{const s=A.mem.map(u=>[u,a.f(u)]).sort((x,y)=>y[1]-x[1]);return s[0]&&s[0][1]>0?{a,u:s[0][0],v:s[0][1],all:s}:null}).filter(Boolean);
+}
+function build(){
+  const W=winners(),K=[],R=rare();
+  const gd=A.maxGap/864e5,gt=gd>=1?Math.round(gd)+" jours":Math.max(1,Math.round(A.maxGap/36e5))+" h";
+  const adn=ADN.find(x=>x[0](A));
+  K.push(COMM?{k:CREA?"La communauté de "+CREA:"Ta communauté",e:"🏆",b:"Le bilan de la communauté",s:"Sur "+A.period+", "+A.mem.length+" membres ont pris la parole.",f:""}:{k:"Palmarès",e:"🏆",b:"Le bilan du groupe",s:"Sur "+A.period+", "+A.mem.length+" membres ont parlé.",f:""});
+  if(COMM)K.push({k:"Le top des fans",e:"🥇",b:"Top 5",s:A.mem.slice(0,5).map((u,i)=>(i+1)+". "+nm(u.n)+" ("+fmt(u.m)+")").join("\n")});
+  K.push({k:"Le groupe a parlé",e:"💬",b:fmt(A.total),s:"messages en "+A.nd+" jours actifs, soit "+Math.round(A.total/A.nd)+" par jour actif."});
+  K.push({k:"L’heure d’or",e:"🕒",b:A.hp+" h",s:"C’est le moment où le groupe est le plus bavard. Jour record : "+A.bd[0].split("-").reverse().join("/")+", avec "+A.bd[1]+" messages."});
+  K.push({k:"Le plus long silence",e:"🦗",b:gt,s:"Brisé par "+nm(A.gapWho)+"."});
+  W.forEach(w=>K.push({k:COMM?"Prix de la communauté":"Prix du groupe",e:w.a.e,b:w.a.t+" : "+nm(w.u.n),s:w.a.l(w.u)}));
+  R.forEach(r=>K.push(r));
+  K.push({k:"Le mot du groupe",e:"📌",b:A.tw[0],s:"Dit "+A.tw[1]+" fois. Ça en dit long."});
+  if(A.cult)K.push({k:"Le moment culte",e:"🎬",b:nm(A.cult.u),s:"« "+A.cult.x+" » Le message qui a fait le plus rire le groupe."});
+  K.push({k:"L’ADN du groupe",e:"🧬",b:adn[1],s:adn[2]});
+  K.push({k:"Ton verdict",e:"🪪",b:"",s:"",perso:true});
+  K.push({k:"Et toi ?",e:"📲",b:"Fais le palmarès d’un autre groupe",s:"Cartes rares trouvées : "+R.length+" sur "+RARE_TOTAL+". Chaque groupe débloque les siennes."});
+  CARDS=K.map((c,i)=>({f:"Palmarès, le bilan de ton groupe",...c,c:c.rare?4:i%4}));
+}
+function persoCard(name){
+  const u=A.mem.find(x=>x.n===name);if(!u)return{b:"…",s:""};
+  let best=null;
+  for(const a of LST()){const sc=A.mem.map(x=>a.f(x)),mx=Math.max(...sc),v=a.f(u);if(mx<=0||v<=0)continue;
+    const r=v/mx,win=v===mx;if(!best||(win&&!best.win)||(win===best.win&&r>best.r))best={a,r,win}}
+  const pct=Math.round(u.m/A.total*100);
+  return best?{e:best.a.e,b:best.a.t,s:nm(u.n)+" : "+best.a.l(u)+" "+pct+" % des messages du groupe."}:{e:"🙂",b:"Le Discret",s:nm(u.n)+" : "+pct+" % des messages."};
+}
+function cur(){const c={...CARDS[IDX]};if(c.perso)Object.assign(c,persoCard($("#who").value));return c}
+function show(i){
+  IDX=Math.max(0,Math.min(CARDS.length-1,i));const c=cur(),el=$("#card");
+  el.className="card c"+c.c;$("#k").textContent=c.k;$("#e").textContent=c.e||"";
+  const b=$("#b");b.textContent=c.b;const L=c.b.length;b.style.fontSize=(L<=6?24:L<=14?16:L<=26?12:9)+"cqw";
+  $("#s").textContent=c.s||"";$("#f").textContent=c.f||"";
+  $("#bar").innerHTML=CARDS.map((_,j)=>'<i class="'+(j<=IDX?"d":"")+'"></i>').join("");
+}
+let RAW=[],NAMES={};
+function fill(){
+  $("#who").innerHTML="";A.mem.sort((a,b)=>b.m-a.m).forEach(u=>{const o=document.createElement("option");o.value=u.n;o.textContent="Carte de "+nm(u.n);$("#who").appendChild(o)});
+  $("#rnb").hidden=!A.mem.some(u=>isNum(u.n));$("#capb").hidden=!COMM;$("#cap").hidden=true;
+}
+function go(yr){
+  A=analyze(RAW,yr);
+  if(A.mem.length<2&&yr){A=analyze(RAW,0);$("#per").value="0"}
+  if(A.mem.length<2)return false;
+  fill();build();show(0);return true;
+}
+function start(txt){
+  $("#err").textContent="";ANON=$("#anon").checked;NAMES={};COMM=$("#comm").checked;CREA=$("#crea").value.trim();
+  const P=txt.trim()[0]==="{"?parseTG(txt):parse2(txt);RAW=P.M;
+  if(RAW.length<6){$("#err").textContent="Pas assez de messages reconnus ("+RAW.length+" sur "+P.n+" lignes). Si la conversation est très courte, c’est normal. Sinon, forme de la première ligne non reconnue : « "+(P.shape||"aucune")+" ». Exporte en texte (avec ou sans médias) et réessaie.";return}
+  const ys={};RAW.forEach(m=>ys[m.y]=(ys[m.y]||0)+1);
+  const yl=Object.keys(ys).map(Number).sort((a,b)=>b-a);
+  $("#per").innerHTML='<option value="0">Tout l’historique</option>'+yl.map(y=>'<option value="'+y+'">Année '+y+" ("+ys[y]+" messages)</option>").join("");
+  const pick=yl.length>1?(yl.find(y=>ys[y]>=100)||0):0;$("#per").value=String(pick);
+  if(!go(pick)){$("#err").textContent="Il faut au moins deux personnes ayant écrit au moins 3 messages dans ce groupe.";return}
+  $("#home").hidden=true;$("#story").hidden=false;
+}
+function startOld(txt,name){
+  $("#err").textContent="";ANON=$("#anon").checked;
+  const M=parse(txt);
+  if(M.length<30){$("#err").textContent="Je n’ai pas trouvé assez de messages. Exporte un groupe « Sans médias » au format texte.";return}
+  A=analyze(M);
+  if(A.mem.length<2){$("#err").textContent="Il faut au moins deux membres actifs dans le groupe.";return}
+  $("#who").innerHTML="";A.mem.sort((a,b)=>b.m-a.m).forEach(u=>{const o=document.createElement("option");o.value=u.n;o.textContent="Carte de "+nm(u.n);$("#who").appendChild(o)});
+  build();$("#home").hidden=true;$("#story").hidden=false;show(0);
+}
+async function readFile(f){
+  try{
+    if(/\.zip$/i.test(f.name)){
+      if(!window.JSZip){$("#err").textContent="Le .zip n’est pas lisible ici. Dézippe le fichier et dépose le .txt.";return}
+      const z=await JSZip.loadAsync(f),n=Object.keys(z.files).find(k=>/\.txt$/i.test(k));
+      if(!n){$("#err").textContent="Aucun fichier .txt dans ce zip.";return}
+      start(await z.files[n].async("string"),f.name)
+    }else start(await f.text(),f.name)
+  }catch(e){$("#err").textContent="Lecture impossible : le fichier est peut-être trop lourd (médias inclus). Ré-exporte le groupe « sans médias » ou dépose seulement le .txt."}
+}
+/* exemple fictif, passé par le même analyseur */
+function demo(){
+  let s=7;const r=()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const P=[["Léa",.34],["Hugo",.22],["Inès",.18],["Chloé",.16],["Tom",.03],["Max",.07]];
+  const T=["On fait quoi samedi ?","mdr","Vous êtes où ?","ptdr trop vrai","Je suis en retard, commencez sans moi","Qui ramène quoi ?","https://exemple.fr/idee","haha non mais sérieux","J’arrive dans 10 minutes","C’est où déjà ?","Bravo la team","D’accord pour moi","On se fait un resto ?","image omise","sticker omis","audio omis"];
+  const L=[];
+  for(let d=new Date(2026,0,1);d<new Date(2026,9,20);d.setDate(d.getDate()+1)){
+    const mo=d.getMonth();if(mo===7&&d.getDate()<14)continue;if(r()>.62)continue;
+    const n=2+Math.floor(r()*14);let t=new Date(d);t.setHours(9+Math.floor(r()*12),Math.floor(r()*60));
+    for(let i=0;i<n;i++){t=new Date(t.getTime()+(1+r()*18)*6e4);let q=r(),u=P[0][0];for(const[p,w]of P){if(q<w){u=p;break}q-=w}
+      let x=T[Math.floor(r()*T.length)];if(u==="Inès"&&r()<.5)x="audio omis";if(u==="Chloé"&&r()<.4)x=r()<.5?"image omise":"sticker omis";if(u==="Hugo"&&r()<.15)x="Vous dormez ou quoi ?";
+      L.push({t:+t,u,x})}
+    if(r()<.4){const h=new Date(d);h.setHours(0,30+Math.floor(r()*120));L.push({t:+h,u:"Hugo",x:"Quelqu’un est réveillé ?"})}
+  }
+  const at=(mo,dd,h,mi,u,x)=>L.push({t:+new Date(2026,mo,dd,h,mi),u,x});
+  at(0,1,0,2,"Tom","Bonne année !");
+  ["Léa","Hugo","Inès","Chloé","Léa","Hugo","Max"].forEach((u,i)=>at(4,14,21,Math.floor(i/4),u,"mdr trop fort"));
+  for(let i=0;i<11;i++)at(2,3,18,i,"Léa","Écoutez-moi, j’ai une idée n°"+(i+1));
+  L.sort((a,b)=>a.t-b.t);
+  const p=n=>String(n).padStart(2,"0");
+  return L.map(m=>{const d=new Date(m.t);return p(d.getDate())+"/"+p(d.getMonth()+1)+"/"+d.getFullYear()+" "+p(d.getHours())+":"+p(d.getMinutes())+" - "+m.u+": "+m.x}).join("\n");
+}
+/* export image */
+function wrap(c,t,w){const o=[];for(const p of t.split("\n")){let l="";for(const x of p.split(" ")){const y=l?l+" "+x:x;if(c.measureText(y).width>w&&l){o.push(l);l=x}else l=y}o.push(l)}return o}
+function draw(c){
+  const cv=document.createElement("canvas");cv.width=1080;cv.height=1920;const g=cv.getContext("2d");
+  const P=[["#3326E8","#FFD93D"],["#FFD93D","#1B1A55"],["#FF4FA3","#FFFFFF"],["#7CF2C0","#1B1A55"],["#FF4FA3","#FFFFFF"]][c.c],F='"Bricolage Grotesque",system-ui,sans-serif';
+  g.fillStyle=P[0];g.fillRect(0,0,1080,1920);if(c.c===4){const q=g.createLinearGradient(0,0,1080,1920);q.addColorStop(0,"#FFD93D");q.addColorStop(.5,"#FF4FA3");q.addColorStop(1,"#3326E8");g.fillStyle=q;g.fillRect(0,0,1080,1920)}g.fillStyle=P[1];g.textBaseline="top";
+  g.font="800 66px "+F;g.fillText(c.k,80,110);
+  g.font="300px serif";g.fillText(c.e||"",80,300);
+  const L=c.b.length,fs=L<=6?260:L<=14?170:L<=26?120:90;g.font="800 "+fs+"px "+F;
+  let ls=wrap(g,c.b,920),y=1000-(ls.length-1)*fs*.5;ls.forEach((x,i)=>g.fillText(x,80,y+i*fs*.98));
+  y+=ls.length*fs*.98+30;g.font="500 60px "+F;wrap(g,c.s||"",920).slice(0,5).forEach((x,i)=>g.fillText(x,80,y+i*78));
+  g.globalAlpha=.7;g.font="800 44px "+F;g.fillText(c.f||"Palmarès, le bilan de ton groupe",80,1780);return cv;
+}
+async function share(){
+  const cv=draw(cur());
+  const blob=await new Promise(r=>cv.toBlob(r,"image/png"));
+  try{const f=new File([blob],"palmares.png",{type:"image/png"});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Palmarès"});return}}catch(e){if(e&&e.name==="AbortError")return}
+  $("#ovimg").src=cv.toDataURL("image/png");$("#ov").hidden=false;
+}
+$("#file").addEventListener("change",e=>e.target.files[0]&&readFile(e.target.files[0]));
+const dz=$("#drop");
+["dragover","dragenter"].forEach(v=>dz.addEventListener(v,e=>{e.preventDefault();dz.classList.add("on")}));
+["dragleave","drop"].forEach(v=>dz.addEventListener(v,e=>{e.preventDefault();dz.classList.remove("on")}));
+dz.addEventListener("drop",e=>e.dataTransfer.files[0]&&readFile(e.dataTransfer.files[0]));
+$("#demo").onclick=()=>start(demo(),"exemple");
+$("#card").onclick=e=>{const r=e.currentTarget.getBoundingClientRect();show(IDX+(e.clientX-r.left<r.width/3?-1:1))};
+$("#card").onkeydown=e=>{if(e.key==="Enter"||e.key==="ArrowRight")show(IDX+1);if(e.key==="ArrowLeft")show(IDX-1)};
+$("#next").onclick=()=>show(IDX+1);$("#prev").onclick=()=>show(IDX-1);
+$("#who").onchange=()=>show(CARDS.findIndex(c=>c.perso));
+$("#share").onclick=share;$("#ovx").onclick=()=>$("#ov").hidden=true;
+$("#per").onchange=()=>go(+$("#per").value);
+function caption(){const n=rare().length,w=winners().slice(0,2).map(x=>x.a.t+" : "+nm(x.u.n)).join(", ");
+  return (CREA?"La communauté de "+CREA:"Ma communauté")+" en chiffres : "+fmt(A.total)+" messages, "+A.mem.length+" membres actifs. "+w+". "+n+" carte(s) rare(s) débloquée(s). Et la vôtre ? #palmares\nIdée de vidéo : réagis à ton verdict avec le format « my reaction »."}
+$("#capb").onclick=async()=>{const t=caption(),e=$("#cap");e.textContent=t;e.hidden=false;try{await navigator.clipboard.writeText(t);$("#capb").textContent="Légende copiée"}catch(x){}};
+$("#rnb").onclick=()=>{const L=$("#rnl");L.innerHTML="";A.mem.filter(u=>isNum(u.n)).forEach(u=>{const i=document.createElement("input");i.maxLength=24;i.placeholder="Surnom du numéro en …"+u.n.replace(/\D/g,"").slice(-2)+" ("+u.m+" messages)";i.dataset.n=u.n;i.value=NAMES[u.n]||"";L.appendChild(i)});$("#rn").hidden=false};
+$("#rns").onclick=()=>{document.querySelectorAll("#rnl input").forEach(i=>{const v=i.value.trim();if(v)NAMES[i.dataset.n]=v;else delete NAMES[i.dataset.n]});$("#rn").hidden=true;fill();build();show(IDX)};
+$("#back").onclick=()=>{$("#story").hidden=true;$("#home").hidden=false};
+</script>
+</body>
+</html>
