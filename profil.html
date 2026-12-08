@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mon classeur · Palmarès</title>
+  <meta name="theme-color" content="#3326E8">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="icons/logo.svg">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <style>
+    @font-face {font-family: "Bricolage Grotesque"; font-weight: 200 800; font-style: normal; font-display: swap; src: url(fonts/bricolage-grotesque-latin-wght-normal.woff2) format("woff2")}
+    :root {--bg: #ECEBFF; --ink: #1B1A55; --mut: #5B5A8F; --pri: #3326E8; --pk: #FF4FA3; --ye: #FFD93D; --mi: #7CF2C0; --sf: #fff; color-scheme: light; box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px)}
+    @media (prefers-color-scheme:dark) {:root:not([data-theme="light"]) {--bg: #12113A; --ink: #ECEBFF; --mut: #A9A8DA; --sf: #1E1D55; color-scheme: dark}}
+    html {scroll-padding-top: env(safe-area-inset-top, 0px)}
+    * {box-sizing: border-box}
+    [hidden] {display: none !important}
+    body {margin: 0; background: var(--bg); color: var(--ink); font: 500 17px/1.5 "Bricolage Grotesque", system-ui, sans-serif; min-height: 100vh}
+    main {max-width: 720px; margin: 0 auto; padding: 24px 20px 56px}
+    h1 {font-weight: 800; font-size: clamp(32px, 8vw, 48px); line-height: 1; letter-spacing: -.03em; margin: .5em 0 .3em}
+    h2 {font-weight: 800; letter-spacing: -.02em; margin: 0 0 8px}
+    .top {display: flex; align-items: center; justify-content: space-between; gap: 10px}
+    .logo {display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 26px; letter-spacing: -.02em; color: var(--pri); text-decoration: none}
+    @media (prefers-color-scheme:dark) {:root:not([data-theme="light"]) .logo {color: var(--ye)}}
+    .lead {color: var(--mut); margin: 0 0 18px}
+    button, a.btn {font: inherit; font-weight: 800; border: 0; border-radius: 14px; padding: 11px 18px; cursor: pointer; background: var(--pri); color: #fff; text-decoration: none; display: inline-block; white-space: nowrap}
+    button.alt, a.alt {background: var(--sf); color: var(--ink); box-shadow: inset 0 0 0 2px var(--pri)}
+    button.sm {padding: 8px 14px; font-size: 15px; border-radius: 12px}
+    button:disabled {opacity: .5; cursor: wait}
+    button:focus-visible, a:focus-visible, input:focus-visible {outline: 3px solid var(--pk); outline-offset: 2px}
+    .tabs {display: flex; gap: 8px; margin: 18px 0 16px; flex-wrap: wrap}
+    .tabs button {background: var(--sf); color: var(--ink); box-shadow: inset 0 0 0 2px var(--pri)}
+    .tabs button[aria-selected="true"] {background: var(--pri); color: #fff}
+    .list {list-style: none; margin: 0; padding: 0; display: grid; gap: 12px}
+    .conv {background: var(--sf); border-radius: 18px; padding: 16px 18px; display: flex; gap: 12px; justify-content: space-between; align-items: center; flex-wrap: wrap}
+    .conv b {font-size: 19px; display: block; overflow-wrap: anywhere}
+    .conv small {display: block; color: var(--mut); font-size: 14px}
+    .acts {display: flex; gap: 8px; flex-wrap: wrap}
+    .empty {background: var(--sf); border-radius: 18px; padding: 22px; color: var(--mut)}
+    .count {font-weight: 800; font-size: 20px; margin: 0 0 14px}
+    .grid {display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px}
+    .tile {container-type: inline-size; aspect-ratio: 1; border-radius: 20px; padding: 6cqw; display: flex; flex-direction: column; justify-content: space-between; text-align: left; border: 0; width: 100%; font: inherit; overflow: hidden}
+    .tile.got {background: linear-gradient(135deg, #FFD93D, #FF4FA3 50%, #3326E8); color: #fff; cursor: pointer}
+    .tile.got .e {font-size: 26cqw; line-height: 1}
+    .tile.got .t {font-weight: 800; font-size: 11cqw; line-height: 1.05; overflow-wrap: anywhere}
+    .tile.got .n {font-size: 9cqw; font-weight: 800; opacity: .9}
+    .tile.lock {background: var(--sf); color: var(--mut); border: 3px dashed var(--mut); opacity: .75; align-items: center; justify-content: center; font-weight: 800; font-size: 40cqw}
+    .hint {color: var(--mut); font-size: 15px; margin-top: 14px}
+    .priv {font-size: 14px; color: var(--mut); margin-top: 26px}
+    .priv a {color: inherit}
+    /* visionneuse de cartes */
+    #vw {position: fixed; inset: 0; background: var(--bg); z-index: 5; display: flex; flex-direction: column; align-items: center; padding: calc(12px + env(safe-area-inset-top, 0px)) 14px calc(12px + env(safe-area-inset-bottom, 0px)); overflow: auto}
+    .vt {width: min(100%, 400px); font-weight: 800; margin-bottom: 8px; overflow-wrap: anywhere}
+    .bar {display: flex; gap: 4px; width: min(100%, 400px); margin-bottom: 10px}
+    .bar i {flex: 1; height: 5px; border-radius: 3px; background: var(--mut); opacity: .35}
+    .bar i.d {background: var(--pri); opacity: 1}
+    .card {container-type: inline-size; position: relative; width: min(100%, 400px); height: min(66dvh, 711px); aspect-ratio: 9/16; max-width: 100%; border-radius: 26px; padding: 7cqw; display: flex; flex-direction: column; justify-content: space-between; text-align: left; cursor: pointer; user-select: none; overflow: hidden}
+    .card .k {font-weight: 800; font-size: 6cqw}
+    .card .e {font-size: 30cqw; line-height: 1}
+    .card .b {font-weight: 800; line-height: 1; letter-spacing: -.03em; overflow-wrap: anywhere}
+    .card .s {font-size: 6cqw; line-height: 1.3; margin-top: 3cqw; white-space: pre-line}
+    .card .f {font-size: 4cqw; opacity: .7; font-weight: 800}
+    .c0 {background: #3326E8; color: #FFD93D} .c1 {background: #FFD93D; color: #1B1A55} .c2 {background: #FF4FA3; color: #fff} .c3 {background: #7CF2C0; color: #1B1A55}
+    .c4 {background: linear-gradient(135deg, #FFD93D, #FF4FA3 50%, #3326E8); color: #fff}
+    .ctl {display: flex; gap: 10px; margin-top: 12px; width: min(100%, 400px); align-items: center; flex-wrap: wrap}
+    dialog.box {border: 0; border-radius: 22px; padding: 22px; max-width: 480px; width: calc(100% - 28px); background: var(--sf); color: var(--ink); font: inherit}
+    dialog.box::backdrop {background: rgba(10, 10, 40, .8)}
+    dialog.box input {font: inherit; width: 100%; padding: 11px 13px; border-radius: 12px; border: 2px solid var(--pri); background: var(--bg); color: var(--ink)}
+    .kl {list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px}
+    .kl li {background: var(--bg); border-radius: 14px; padding: 10px 14px}
+    .kl small {display: block; color: var(--mut)}
+    .row {display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px}
+    @media (max-width: 440px) {main {padding: 16px 14px 44px} .logo {font-size: 22px} .logo svg {width: 36px; height: 36px} .grid {gap: 8px} .conv {padding: 14px}}
+    @media (prefers-reduced-motion:no-preference) {.card {transition: transform .2s} .card:active {transform: scale(.985)}}
+  </style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <a class="logo" href="index.html" aria-label="Retour à Palmarès"><svg viewBox="0 0 120 120" width="44" height="44" aria-hidden="true"><rect width="120" height="120" rx="28" fill="#3326E8"/><rect x="12" y="48" width="28" height="42" rx="11" fill="#FF4FA3"/><rect x="80" y="60" width="28" height="30" rx="10" fill="#7CF2C0"/><path d="M50 84 L45 103 L64 88 Z" fill="#FFD93D"/><rect x="44" y="26" width="32" height="64" rx="12" fill="#FFD93D"/><polygon points="60.0,37.5 62.4,43.8 69.0,44.1 63.8,48.2 65.6,54.7 60.0,51.0 54.4,54.7 56.2,48.2 51.0,44.1 57.6,43.8" fill="#3326E8"/></svg><span>Palmarès</span></a>
+    <button class="alt sm" id="logout" hidden>Se déconnecter</button>
+  </div>
+
+  <section id="guest" hidden>
+    <h1>Ton classeur</h1>
+    <p class="lead">Connecte-toi pour retrouver tes analyses et ta collection de cartes rares.</p>
+    <button id="loginBtn">Se connecter</button>
+  </section>
+
+  <section id="app" hidden>
+    <h1 id="hello">Ton classeur</h1>
+    <p class="lead" id="sum"></p>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tabC" aria-selected="true" aria-controls="pC">Mon classeur</button>
+      <button role="tab" id="tabK" aria-selected="false" aria-controls="pK">Ma collection</button>
+    </div>
+    <div id="pC" role="tabpanel" aria-labelledby="tabC">
+      <ul class="list" id="convs"></ul>
+      <div class="empty" id="noconv" hidden>Ton classeur est vide. Analyse un groupe, puis touche « Garder dans mon classeur ».<br><br><a class="btn" href="index.html">Analyser un groupe</a></div>
+    </div>
+    <div id="pK" role="tabpanel" aria-labelledby="tabK" hidden>
+      <p class="count" id="kcount"></p>
+      <div class="grid" id="kgrid"></div>
+      <p class="hint">Chaque groupe cache peut-être des cartes rares. Elles se révèlent toutes seules : on ne dit pas comment.</p>
+    </div>
+  </section>
+
+  <p class="priv">Ton classeur contient seulement les cartes de tes analyses, jamais le texte de tes messages. Il n’est visible que par toi. <a href="https://toujourspositif.github.io/passeport.html">Mon passeport Toujours Positif</a></p>
+</main>
+
+<section id="vw" hidden aria-label="Conversation analysée">
+  <div class="vt" id="vt"></div>
+  <div class="bar" id="vbar"></div>
+  <div class="card" id="vcard" role="button" tabindex="0" aria-label="Carte suivante">
+    <div><div class="k" id="vk"></div></div>
+    <div class="e" id="ve"></div>
+    <div><div class="b" id="vb"></div><div class="s" id="vs"></div></div>
+    <div class="f" id="vf"></div>
+  </div>
+  <div class="ctl"><button class="alt" id="vprev" aria-label="Carte précédente">←</button><button class="alt" id="vnext" aria-label="Carte suivante">→</button><button class="alt" id="vclose">Fermer</button></div>
+</section>
+
+<dialog class="box" id="kd" aria-label="Détail de la carte rare"><div id="kbody"></div><div class="row"><button type="button" id="kclose">Fermer</button></div></dialog>
+<dialog class="box" id="rd" aria-label="Renommer la conversation"><form id="rform" novalidate><h2>Renommer</h2><input id="rtitle" type="text" maxlength="60" aria-label="Nouveau nom"><p class="hint" id="rerr" role="alert"></p><div class="row"><button type="submit">Enregistrer</button><button type="button" class="alt" id="rcancel">Annuler</button></div></form></dialog>
+
+<script src="vendor/supabase.js"></script>
+<script src="tp.js"></script>
+<script>
+(function () {
+  "use strict";
+  var T = window.TP, $ = function (id) { return document.getElementById(id); };
+  var convs = [], VD = [], VI = 0;
+  function h(tag, attrs) {
+    var n = document.createElement(tag);
+    for (var k in (attrs || {})) { if (k === "text") n.textContent = attrs[k]; else n.setAttribute(k, attrs[k]); }
+    for (var i = 2; i < arguments.length; i++) if (arguments[i]) n.appendChild(arguments[i]);
+    return n;
+  }
+  var fmt = function (d) { return new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }); };
+  var plural = function (n, a, b) { return n + " " + (n > 1 ? b : a); };
+  var rareOf = function (c) { return (c.cards || []).filter(function (k) { return k.rid; }); };
+
+  /* ---------- données ---------- */
+  async function load() {
+    var r = await T.sb.from("palmares_conversations").select("id,title,period,msg_count,member_count,cards,created_at,updated_at").order("updated_at", { ascending: false });
+    convs = (!r.error && r.data) || [];
+    $("hello").textContent = T.pseudo ? "Le classeur de " + T.pseudo : "Ton classeur";
+    drawConvs(); drawCollection();
+  }
+  function drawConvs() {
+    var ul = $("convs"); ul.textContent = "";
+    $("noconv").hidden = convs.length > 0;
+    convs.forEach(function (c) {
+      var open = h("button", { type: "button", class: "sm", text: "Ouvrir" }), ren = h("button", { type: "button", class: "alt sm", text: "Renommer" }), del = h("button", { type: "button", class: "alt sm", text: "Supprimer" });
+      open.addEventListener("click", function () { openViewer(c); });
+      ren.addEventListener("click", function () { openRename(c); });
+      del.addEventListener("click", async function () {
+        if (del.dataset.ok !== "1") { del.dataset.ok = "1"; del.textContent = "Confirmer"; setTimeout(function () { del.dataset.ok = ""; del.textContent = "Supprimer"; }, 4000); return; }
+        del.disabled = true;
+        var r = await T.sb.rpc("palmares_delete", { p_id: c.id });
+        if (r.error) { T.toast("Suppression impossible pour le moment."); del.disabled = false; return; }
+        T.toast("Conversation supprimée."); load();
+      });
+      var nr = rareOf(c).length;
+      ul.appendChild(h("li", { class: "conv" },
+        h("div", {}, h("b", { text: c.title }),
+          h("small", { text: (c.period || "") + " · analysée le " + fmt(c.updated_at) }),
+          h("small", { text: plural(c.msg_count, "message", "messages") + " · " + plural(c.member_count, "membre", "membres") + " · " + plural(nr, "carte rare", "cartes rares") })),
+        h("div", { class: "acts" }, open, ren, del)));
+    });
+  }
+  function drawCollection() {
+    var map = {}, total = T.RARE_IDS.length;
+    convs.forEach(function (c) {
+      rareOf(c).forEach(function (k) { (map[k.rid] = map[k.rid] || []).push({ conv: c, card: k }); });
+    });
+    var got = Object.keys(map).length;
+    $("kcount").textContent = got + " / " + total + " cartes rares";
+    $("sum").textContent = plural(convs.length, "conversation rangée", "conversations rangées") + " · " + got + " / " + total + " cartes rares trouvées";
+    var g = $("kgrid"); g.textContent = "";
+    T.RARE_IDS.forEach(function (id) {
+      var items = map[id];
+      if (!items) { g.appendChild(h("div", { class: "tile lock", role: "img", "aria-label": "Carte rare à découvrir", text: "?" })); return; }
+      var last = items[0].card;                                   // convs triées de la plus récente à la plus ancienne
+      var b = h("button", { type: "button", class: "tile got", "aria-label": last.b + ", obtenue dans " + plural(items.length, "conversation", "conversations") },
+        h("div", { class: "e", text: last.e || "★" }),
+        h("div", {}, h("div", { class: "t", text: last.b }), h("div", { class: "n", text: "×" + items.length })));
+      b.addEventListener("click", function () { openCard(id, items); });
+      g.appendChild(b);
+    });
+  }
+  function openCard(id, items) {
+    var box = $("kbody"); box.textContent = "";
+    var last = items[0].card;
+    box.appendChild(h("h2", { text: (last.e || "★") + " " + last.b }));
+    box.appendChild(h("p", { class: "count", text: "Obtenue dans " + plural(items.length, "conversation", "conversations") }));
+    var ul = h("ul", { class: "kl" });
+    items.forEach(function (it) {
+      ul.appendChild(h("li", {}, h("b", { text: it.conv.title }), h("small", { text: fmt(it.conv.updated_at) }), h("span", { text: it.card.s || "" })));
+    });
+    box.appendChild(ul);
+    $("kd").showModal();
+  }
+
+  /* ---------- visionneuse ---------- */
+  function openViewer(c) { VD = c.cards || []; VI = 0; $("vt").textContent = c.title + " · " + (c.period || ""); $("vw").hidden = false; vshow(0); $("vcard").focus(); }
+  function vshow(i) {
+    VI = Math.max(0, Math.min(VD.length - 1, i)); var c = VD[VI] || {}, el = $("vcard");
+    el.className = "card c" + (c.c || 0); $("vk").textContent = c.k || ""; $("ve").textContent = c.e || "";
+    var b = $("vb"); b.textContent = c.b || ""; var L = (c.b || "").length; b.style.fontSize = (L <= 6 ? 24 : L <= 14 ? 16 : L <= 26 ? 12 : 9) + "cqw";
+    $("vs").textContent = c.s || ""; $("vf").textContent = c.f || "";
+    $("vbar").innerHTML = VD.map(function (_, j) { return '<i class="' + (j <= VI ? "d" : "") + '"></i>'; }).join("");
+  }
+  $("vcard").addEventListener("click", function (e) { var r = e.currentTarget.getBoundingClientRect(); vshow(VI + (e.clientX - r.left < r.width / 3 ? -1 : 1)); });
+  $("vcard").addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === "ArrowRight") vshow(VI + 1); if (e.key === "ArrowLeft") vshow(VI - 1); if (e.key === "Escape") $("vw").hidden = true; });
+  $("vnext").onclick = function () { vshow(VI + 1); }; $("vprev").onclick = function () { vshow(VI - 1); };
+  $("vclose").onclick = function () { $("vw").hidden = true; };
+
+  /* ---------- renommer ---------- */
+  var renId = null;
+  function openRename(c) { renId = c.id; $("rtitle").value = c.title; $("rerr").textContent = ""; $("rd").showModal(); $("rtitle").select(); }
+  $("rcancel").onclick = function () { $("rd").close(); };
+  $("rform").onsubmit = async function (e) {
+    e.preventDefault(); var t = $("rtitle").value.trim();
+    if (!t) { $("rerr").textContent = "Donne un nom à cette conversation."; return; }
+    var r = await T.sb.rpc("palmares_rename", { p_id: renId, p_title: t });
+    if (r.error) { $("rerr").textContent = "Impossible pour le moment."; return; }
+    $("rd").close(); load();
+  };
+  $("kclose").onclick = function () { $("kd").close(); };
+  Array.prototype.forEach.call(document.querySelectorAll("dialog.box"), function (d) {
+    var down = false;
+    function out(ev) { var r = d.getBoundingClientRect(); return ev.target === d && (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom); }
+    d.addEventListener("mousedown", function (ev) { down = out(ev); });
+    d.addEventListener("click", function (ev) { if (down && out(ev)) d.close(); down = false; });
+  });
+
+  /* ---------- onglets et session ---------- */
+  function tab(k) {
+    $("tabC").setAttribute("aria-selected", String(!k)); $("tabK").setAttribute("aria-selected", String(k));
+    $("pC").hidden = k; $("pK").hidden = !k;
+  }
+  $("tabC").onclick = function () { tab(false); }; $("tabK").onclick = function () { tab(true); };
+  $("loginBtn").onclick = function () { T.openLogin(false, ""); };
+  $("logout").onclick = function () { T.logout(); };
+  T.onUser(function (u) {
+    $("guest").hidden = !!u; $("app").hidden = !u; $("logout").hidden = !u;
+    if (u && T.sb) load(); else { convs = []; $("vw").hidden = true; }
+  });
+  if ("serviceWorker" in navigator) window.addEventListener("load", function () { navigator.serviceWorker.register("./sw.js").catch(function () {}); });
+})();
+</script>
+</body>
+</html>
